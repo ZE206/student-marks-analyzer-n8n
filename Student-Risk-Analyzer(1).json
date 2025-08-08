@@ -1,0 +1,979 @@
+{
+  "name": "Student-Risk-Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Parse Marks Data",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        -2112,
+        480
+      ],
+      "id": "5f6516f5-da27-4851-9ef8-03537ac3c4d3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Parse Attendance Data",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        -2128,
+        672
+      ],
+      "id": "67e43370-d313-4cc3-acb2-6c3bc36541ad"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Parse Subjects Data",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        864
+      ],
+      "id": "5a69d996-d999-4082-a2ec-e015a5821e7a"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [...$input.all()];\nconst processedItems = [];\n\nfor (const item of items) {\n  const json = item.json;\n  const midTerm = json.MidTermMarks;\n  const final = json.FinalMarks;\n  const attended = json.ClassesAttended;\n  const total = json.TotalClasses;\n  // Get assignment values\n  const assignment1 = json['Assignment-1'];\n  const assignment2 = json['Assignment-2'];\n  const totalAssignment = json['TotalAssign-Score'];\n\n  // Perform calculations\n  const attendancePercentage = total > 0 ? (attended / total) * 100 : 0;\n  const totalScore = (midTerm * 0.4) + (final * 0.6);\n  const atRiskFlag = attendancePercentage < 75 && totalScore < 65;\n\n  // --- Start: Build Slack Message (mrkdwn) ---\n  let slackMessage = `>*Student ID:* ${json.StudentID}\\n`;\n  slackMessage += `>*Subject:* ${json.SubjectName}\\n`;\n  slackMessage += `>*Total Score:* ${totalScore.toFixed(2)}\\n`;\n  slackMessage += `>*Attendance %:* ${attendancePercentage.toFixed(2)}\\n`;\n  // Add assignment scores to Slack message\n  slackMessage += `>*Assignment-1:* ${assignment1}\\n`;\n  slackMessage += `>*Assignment-2:* ${assignment2}\\n`;\n  slackMessage += `>*Total Assignment Score:* ${totalAssignment}\\n`;\n  // --- End: Build Slack Message ---\n\n  // --- Start: Build Email Message (HTML) ---\n  // This builds a full HTML table row for the email\n  let emailBody = `\n    <tr>\n      <td>${json.StudentID}</td>\n      <td>${json.SubjectName}</td>\n      <td>${totalScore.toFixed(2)}</td>\n      <td>${attendancePercentage.toFixed(2)}</td>\n      <td>${assignment1}</td>\n      <td>${assignment2}</td>\n      <td>${totalAssignment}</td>\n    </tr>`;\n  // --- End: Build Email Message ---\n  \n  // Create final processed object with all data\n  processedItems.push({\n    json: {\n      ...json, // keeps original data like parent_phone\n      attendance_percentage: parseFloat(attendancePercentage.toFixed(2)),\n      total_score: parseFloat(totalScore.toFixed(2)),\n      is_at_risk: atRiskFlag,\n      slack_message: slackMessage,\n      email_body: emailBody\n    }\n  });\n}\n\nreturn processedItems;"
+      },
+      "name": "Transform & Calculate Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        688
+      ],
+      "id": "c6d14d18-7544-4cb8-94bf-cb0589eecc62"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1049723b-d0ef-4b68-b78f-4699250e8716",
+              "leftValue": "={{$json.is_at_risk}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -992,
+        464
+      ],
+      "id": "5b2beae6-6b54-4c71-a391-c857c16d5e9b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1GZHD8DDwUydHJL1gcbk87tM_20eQMD-Pkp3flGJPGWI/edit?usp=sharing",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2336,
+        480
+      ],
+      "id": "a2de46f9-22dd-40d8-b98e-76a0e13529fa",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AyOekIg5Fvutnwaof8PPPLfyg_gZ6do0-yGCg3al1z4/edit?usp=sharing",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2336,
+        672
+      ],
+      "id": "92a8f5da-0f3a-45f5-aa2d-a80b9c66ebad",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ACob-RHb1O8U612jfMBlphy2R-08id0oKFjxi8faXFQ/edit?usp=sharing",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2336,
+        864
+      ],
+      "id": "f307302b-38e7-4e1b-a2cb-921505cf9c12",
+      "name": "Download file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1872,
+        544
+      ],
+      "id": "6308f13d-ccce-43f5-a6a0-f68ddb219c44",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1664,
+        688
+      ],
+      "id": "d28a96cb-6362-494f-ab6c-29fa30a0cc55",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1XnJlyWEhOc6MAcl-aSCHtGnqFDmWXN66S0ejoYT_dzA/edit?usp=sharing",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "name": "Download Assignments",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2336,
+        1040
+      ],
+      "id": "9ff1ec33-f793-45ab-9fa8-43f3f4b2c40b",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Parse Assignments Data",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        1040
+      ],
+      "id": "9bc4761d-f2f8-4049-abc2-52f4c2395b26"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "name": "Merge Assignments",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1872,
+        864
+      ],
+      "id": "a3e427d2-68cd-4516-b5f9-77e9ca94f32b"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Branch }}",
+                    "rightValue": "CSE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b31d2921-e359-444e-848d-b34cebe0f6c1"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c970ec5-113f-4fa2-b3e5-e1c5d9a7d93b",
+                    "leftValue": "={{ $json.Branch }}",
+                    "rightValue": "Electrical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6ad6338c-b986-47aa-97f7-fbf38ddded2e",
+                    "leftValue": "={{ $json.Branch }}",
+                    "rightValue": "Civil",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -752,
+        432
+      ],
+      "id": "aeddbb33-7fea-44cf-839d-ee4c5c76d8d5",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "=emirziyanedu@gmail.com",
+        "subject": "=Confidential: At-Risk Student Report - {{ $now.toFormat('DDD') }}",
+        "message": "={{$json.final_email_body}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c4286d9f-ccb7-4424-add4-89ad16404471",
+      "name": "CSE",
+      "webhookId": "2c2772d1-98fa-48f0-b195-83008a038587",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NsMg50ycvWfjCByn",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=emirziyanedu@gmail.com",
+        "subject": "=Confidential: At-Risk Student Report - {{ $now.toFormat('DDD') }}",
+        "message": "={{$json.final_email_body}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        544
+      ],
+      "id": "c45f0930-99d0-4949-ac24-5514aa311247",
+      "name": "Electrical",
+      "webhookId": "2c2772d1-98fa-48f0-b195-83008a038587",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NsMg50ycvWfjCByn",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=emirziyanedu@gmail.com",
+        "subject": "=Confidential: At-Risk Student Report - {{ $now.toFormat('DDD') }}",
+        "message": "={{$json.final_email_body}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        960
+      ],
+      "id": "cc4d2319-0398-4659-8a0f-a0cdf9019b80",
+      "name": "Cicil",
+      "webhookId": "2c2772d1-98fa-48f0-b195-83008a038587",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NsMg50ycvWfjCByn",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "=+14155238886",
+        "to": "=+91{{$json.parent_phone}}",
+        "toWhatsapp": true,
+        "message": "={{$json.slack_message}}",
+        "options": {}
+      },
+      "name": "Send WhatsApp Message to Parents",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        80
+      ],
+      "id": "6d00a899-1231-4306-976a-25ac30094891",
+      "retryOnFail": false,
+      "waitBetweenTries": 3000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1RHYq2iC7gnZVzAPShHzl-IhWyAlwmEFYUcravgaAEWs/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aiGBDXXGN0s5Paw2R3mgGBfAlk_5H7f2tynRYWGMqFg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "student_id"
+          ],
+          "schema": [
+            {
+              "id": "StudentID",
+              "displayName": "StudentID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SubjectCode",
+              "displayName": "SubjectCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SubjectName",
+              "displayName": "SubjectName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Semester",
+              "displayName": "Semester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Branch",
+              "displayName": "Branch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "MidTermMarks",
+              "displayName": "MidTermMarks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FinalMarks",
+              "displayName": "FinalMarks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ClassesAttended",
+              "displayName": "ClassesAttended",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TotalClasses",
+              "displayName": "TotalClasses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assignment-1",
+              "displayName": "Assignment-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assignment-2",
+              "displayName": "Assignment-2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TotalAssign-Score",
+              "displayName": "TotalAssign-Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "parent_phone",
+              "displayName": "parent_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -960,
+        848
+      ],
+      "id": "29fdff97-b2ee-4777-b526-2bedbc24e937",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2z8Od24G9fHwT90B",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2784,
+        784
+      ],
+      "id": "c9306086-23ee-4ba5-93d5-27ff136e224a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C098FLF75MW",
+          "mode": "id"
+        },
+        "text": "={{$json.slack_message}}",
+        "otherOptions": {}
+      },
+      "name": "Electrical1",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        0,
+        384
+      ],
+      "id": "78bdecf5-9c4c-432c-880b-21e842bdda96",
+      "webhookId": "d525e7c7-675e-4e4b-9c6a-639948a7f4f4"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0987JZ6T09",
+          "mode": "id"
+        },
+        "text": "={{$json.slack_message}}",
+        "otherOptions": {}
+      },
+      "name": "CSE1",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        0,
+        144
+      ],
+      "id": "3da92552-6d1d-423f-b97e-371ac27102b2",
+      "webhookId": "d525e7c7-675e-4e4b-9c6a-639948a7f4f4"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C097TK59RD0",
+          "mode": "id"
+        },
+        "text": "={{$json.slack_message}}",
+        "otherOptions": {}
+      },
+      "name": "Civil",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        0,
+        784
+      ],
+      "id": "d7c892b0-3886-4db7-9ac1-dfd4d8aa9860",
+      "webhookId": "d525e7c7-675e-4e4b-9c6a-639948a7f4f4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Check if there are any items to process\nif (items.length === 0) {\n  return [];\n}\n\nconst branch = items[0].json.branch;\n\n// Start building the final HTML email\nlet finalEmailBody = `<h3>Confidential: At-Risk Student Report for ${branch}</h3>`;\nfinalEmailBody += `<p>The following students are identified for academic support:</p>`;\nfinalEmailBody += `<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%;\">`;\n    \n// Add the table header\nfinalEmailBody += `\n  <tr style=\"background-color: #f2f2f2;\">\n    <th>Student ID</th>\n    <th>Subject</th>\n    <th>Total Score</th>\n    <th>Attendance %</th>\n    <th>Assignment-1</th>\n    <th>Assignment-2</th>\n    <th>Total Assignment Score</th>\n  </tr>`;\n\n// Loop through all students and append their table row\nfor (const item of items) {\n  // item.json.email_body contains the <tr>...</tr> for each student\n  finalEmailBody += item.json.email_body;\n}\n\n// Close the table\nfinalEmailBody += `</table>`;\n\n// Return a single item with the complete HTML body\nreturn [{\n  json: {\n    final_email_body: finalEmailBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        96
+      ],
+      "id": "f54d98fc-11a2-4295-93d6-3a7b169b4669",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Check if there are any items to process\nif (items.length === 0) {\n  return [];\n}\n\nconst branch = items[0].json.branch;\n\n// Start building the final HTML email\nlet finalEmailBody = `<h3>Confidential: At-Risk Student Report for ${branch}</h3>`;\nfinalEmailBody += `<p>The following students are identified for academic support:</p>`;\nfinalEmailBody += `<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%;\">`;\n    \n// Add the table header\nfinalEmailBody += `\n  <tr style=\"background-color: #f2f2f2;\">\n    <th>Student ID</th>\n    <th>Subject</th>\n    <th>Total Score</th>\n    <th>Attendance %</th>\n    <th>Assignment-1</th>\n    <th>Assignment-2</th>\n    <th>Total Assignment Score</th>\n  </tr>`;\n\n// Loop through all students and append their table row\nfor (const item of items) {\n  // item.json.email_body contains the <tr>...</tr> for each student\n  finalEmailBody += item.json.email_body;\n}\n\n// Close the table\nfinalEmailBody += `</table>`;\n\n// Return a single item with the complete HTML body\nreturn [{\n  json: {\n    final_email_body: finalEmailBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        544
+      ],
+      "id": "5c36aba0-4ba5-4c62-b9d0-80e5d3191164",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Check if there are any items to process\nif (items.length === 0) {\n  return [];\n}\n\nconst branch = items[0].json.branch;\n\n// Start building the final HTML email\nlet finalEmailBody = `<h3>Confidential: At-Risk Student Report for ${branch}</h3>`;\nfinalEmailBody += `<p>The following students are identified for academic support:</p>`;\nfinalEmailBody += `<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse; width: 100%;\">`;\n    \n// Add the table header\nfinalEmailBody += `\n  <tr style=\"background-color: #f2f2f2;\">\n    <th>Student ID</th>\n    <th>Subject</th>\n    <th>Total Score</th>\n    <th>Attendance %</th>\n    <th>Assignment-1</th>\n    <th>Assignment-2</th>\n    <th>Total Assignment Score</th>\n  </tr>`;\n\n// Loop through all students and append their table row\nfor (const item of items) {\n  // item.json.email_body contains the <tr>...</tr> for each student\n  finalEmailBody += item.json.email_body;\n}\n\n// Close the table\nfinalEmailBody += `</table>`;\n\n// Return a single item with the complete HTML body\nreturn [{\n  json: {\n    final_email_body: finalEmailBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        944
+      ],
+      "id": "d28f656a-b013-4b5d-bb50-cb16dfc3ef4e",
+      "name": "Code2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Parse Marks Data": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Attendance Data": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Subjects Data": {
+      "main": [
+        [
+          {
+            "node": "Merge Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform & Calculate Data": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send WhatsApp Message to Parents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Parse Marks Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Parse Attendance Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file2": {
+      "main": [
+        [
+          {
+            "node": "Parse Subjects Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Assignments": {
+      "main": [
+        [
+          {
+            "node": "Parse Assignments Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Assignments Data": {
+      "main": [
+        [
+          {
+            "node": "Merge Assignments",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Assignments": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Transform & Calculate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CSE1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Electrical1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Civil",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download file2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "CSE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Electrical",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Cicil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c5ab0447-6367-42ff-bdf3-37d4181fbc89",
+  "meta": {
+    "instanceId": "be1cafd01ed5515e06b21dd5706ff51a5b214e6b644b4a17b5041a380f368e4e"
+  },
+  "id": "y0i8x6vzTzoeC0H9",
+  "tags": []
+}

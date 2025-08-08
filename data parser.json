@@ -1,0 +1,679 @@
+{
+  "name": "data parser",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1472,
+        128
+      ],
+      "id": "e181d092-bf20-4e03-be56-eb71b5d59961"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1WQI6zYVpabxPCyE-z9aMVhsNx6oQ0Ex1jnzWMhJX2_0",
+          "mode": "list",
+          "cachedResultName": "CSE_Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WQI6zYVpabxPCyE-z9aMVhsNx6oQ0Ex1jnzWMhJX2_0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WQI6zYVpabxPCyE-z9aMVhsNx6oQ0Ex1jnzWMhJX2_0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "name": "Read CSE Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -720,
+        -32
+      ],
+      "id": "53c1e551-5c23-4e81-9672-4a811f397d84",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Q7QDEYSUSjlqtzxS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MT1ywiA8SGeLKLf8jUppsYw2Q1L9c68kMW61jMq5YaA",
+          "mode": "list",
+          "cachedResultName": "Civil_Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MT1ywiA8SGeLKLf8jUppsYw2Q1L9c68kMW61jMq5YaA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MT1ywiA8SGeLKLf8jUppsYw2Q1L9c68kMW61jMq5YaA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "name": "Read Civil Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -720,
+        128
+      ],
+      "id": "90ed69bb-4233-408c-a6b2-e5ea3f0a5b38",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Q7QDEYSUSjlqtzxS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MBwLnPf4W8e4j0_4EtmRSgHpN49hWHsX-hd56UWirnY",
+          "mode": "list",
+          "cachedResultName": "Electrical_Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MBwLnPf4W8e4j0_4EtmRSgHpN49hWHsX-hd56UWirnY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MBwLnPf4W8e4j0_4EtmRSgHpN49hWHsX-hd56UWirnY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "name": "Read Electrical Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -720,
+        288
+      ],
+      "id": "2754bc97-773b-4964-a3ea-a27afe891cf9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Q7QDEYSUSjlqtzxS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "StudentID",
+              "value": "={{ $json.StudentID }}"
+            },
+            {
+              "name": "Branch",
+              "value": "={{ $json.Branch }}"
+            },
+            {
+              "name": "Semester",
+              "value": "={{ $json.Semester }}"
+            },
+            {
+              "name": "SubjectCode",
+              "value": "={{ $json.SubjectCode }}"
+            },
+            {
+              "name": "MidTermMarks",
+              "value": "={{ $json.MidTermMarks }}"
+            },
+            {
+              "name": "FinalMarks",
+              "value": "={{ $json.FinalMarks }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Marks Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -48
+      ],
+      "id": "09e01721-9d04-4c50-b378-f32d3dd3e221"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "StudentID",
+              "value": "={{ $json.StudentID }}"
+            },
+            {
+              "name": "SubjectCode",
+              "value": "={{ $json.SubjectCode }}"
+            },
+            {
+              "name": "ClassesAttended",
+              "value": "={{ $json.ClassesAttended }}"
+            },
+            {
+              "name": "TotalClasses",
+              "value": "={{ $json.TotalClasses }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Attendance Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        144
+      ],
+      "id": "c53bc699-7084-42a5-b6df-f0f46647498c"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "SubjectCode",
+              "value": "={{ $json.SubjectCode }}"
+            },
+            {
+              "name": "SubjectName",
+              "value": "={{ $json.SubjectName }}"
+            },
+            {
+              "name": "Semester",
+              "value": "={{ $json.Semester }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Subjects Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        288
+      ],
+      "id": "af69e50b-3c69-4454-8253-b86ebbab9166"
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "csv",
+        "options": {}
+      },
+      "name": "Convert to Marks CSV",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "1dfc5d4d-80b2-4021-b957-5993cc29f3c5"
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "csv",
+        "options": {}
+      },
+      "name": "Convert to Attendance CSV",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        112,
+        144
+      ],
+      "id": "f3f4860e-f2db-4941-a9c3-908b67b6befb"
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "csv",
+        "options": {}
+      },
+      "name": "Convert to Subjects CSV",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        112,
+        288
+      ],
+      "id": "97436228-d44e-4e91-8189-c6b19ad6f07b"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -448,
+        128
+      ],
+      "id": "4f79ecd0-982b-4ba5-bf30-b3903ba0ef0c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "y0i8x6vzTzoeC0H9",
+          "mode": "list",
+          "cachedResultName": "Student-Risk-Analyzer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        464
+      ],
+      "id": "c12389fd-63c3-48ec-9ae0-eba2fbe9e96a",
+      "name": "Execute Workflow",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1GZHD8DDwUydHJL1gcbk87tM_20eQMD-Pkp3flGJPGWI/edit?usp=sharing",
+          "mode": "url"
+        },
+        "changeFileContent": true,
+        "newUpdatedFileName": "marks",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        352,
+        -48
+      ],
+      "id": "ab7bc058-9ebe-4f46-86e4-0f9c852385ae",
+      "name": "Update file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ACob-RHb1O8U612jfMBlphy2R-08id0oKFjxi8faXFQ/edit?usp=sharing",
+          "mode": "url"
+        },
+        "changeFileContent": true,
+        "newUpdatedFileName": "subjects",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        288
+      ],
+      "id": "eaadad01-bd00-4063-b233-fe8bd11fc787",
+      "name": "subject",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AyOekIg5Fvutnwaof8PPPLfyg_gZ6do0-yGCg3al1z4/edit?usp=sharing",
+          "mode": "url"
+        },
+        "changeFileContent": true,
+        "newUpdatedFileName": "attendance",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        144
+      ],
+      "id": "6967d695-59d2-4737-9a9b-28c24d0e1bb1",
+      "name": "Attendence",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "SubjectCode",
+              "value": "={{ $json.SubjectCode }}"
+            },
+            {
+              "name": "SubjectName",
+              "value": "={{ $json.SubjectName }}"
+            },
+            {
+              "name": "Semester",
+              "value": "={{ $json.Semester }}"
+            },
+            {
+              "name": "StudentID",
+              "value": "={{ $json.StudentID }}"
+            },
+            {
+              "name": "Branch",
+              "value": "={{ $json.Branch }}"
+            },
+            {
+              "name": "Assignment-1",
+              "value": "={{ $json['Assignment-1'] }}"
+            },
+            {
+              "name": "Assignment-2",
+              "value": "={{ $json['Assignment-2'] }}"
+            },
+            {
+              "name": "TotalAssign-Score",
+              "value": "={{ $json['TotalAssign-Score'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Assignments",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        464
+      ],
+      "id": "af42d84e-8d26-4e41-a68e-74506ea4a3bc"
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "csv",
+        "options": {}
+      },
+      "name": "Convert to Subjects CSV1",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        112,
+        464
+      ],
+      "id": "cb972ffd-bd8c-42f8-a8dc-b1db4bc3e240"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1XnJlyWEhOc6MAcl-aSCHtGnqFDmWXN66S0ejoYT_dzA/edit?usp=sharing",
+          "mode": "url"
+        },
+        "newUpdatedFileName": "assignments",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        384,
+        464
+      ],
+      "id": "28bc3d80-95f0-44e7-838c-8aeca6b9461c",
+      "name": "Assignments1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "r5AX4hqJipYwHl7j",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read CSE Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Civil Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Electrical Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CSE Sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Civil Sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Set Marks Data": {
+      "main": [
+        [
+          {
+            "node": "Convert to Marks CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Attendance Data": {
+      "main": [
+        [
+          {
+            "node": "Convert to Attendance CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Subjects Data": {
+      "main": [
+        [
+          {
+            "node": "Convert to Subjects CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Marks CSV": {
+      "main": [
+        [
+          {
+            "node": "Update file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Attendance CSV": {
+      "main": [
+        [
+          {
+            "node": "Attendence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Subjects CSV": {
+      "main": [
+        [
+          {
+            "node": "subject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Electrical Sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Set Marks Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Attendance Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Subjects Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assignments": {
+      "main": [
+        [
+          {
+            "node": "Convert to Subjects CSV1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Subjects CSV1": {
+      "main": [
+        [
+          {
+            "node": "Assignments1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assignments1": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7c3b6b0c-90a8-4d92-87c2-e2e837bca62f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "be1cafd01ed5515e06b21dd5706ff51a5b214e6b644b4a17b5041a380f368e4e"
+  },
+  "id": "0baJxvrFbCjtvtPW",
+  "tags": []
+}
